@@ -1,0 +1,87 @@
+﻿@baseUrl = http://localhost:5293
+@accessTokenUser1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiVXNlcjEiLCJleHAiOjE3OTU2MDAxMTEsImlzcyI6Ik5vdGVzQXBpIiwiYXVkIjoiTm90ZXNDbGllbnQifQ.rTpOGpBgL1P-ESaSP4pilpfGKILLrg2Pu2RqwHgHJbo
+@refreshTokenUser1 = 5vF5YPngEakyrywphdhnfuf9nvcD+MLI9jCJSGSJrMQ=
+@accessTokenUser2 = 
+
+### 1. Вхід першого користувача (отримуємо access і refresh токени)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "userName": "User1",
+  "password": "Password123"
+}
+
+### 2. Ротація токенів через /refresh (старий refresh має протухнути/видалитись)
+POST {{baseUrl}}/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshTokenUser1}}"
+}
+
+### 3. Спроба доступу до /notes без токена (очікуємо 401 Unauthorized)
+GET {{baseUrl}}/notes/
+
+### 4. Отримання своїх нотаток (спочатку має бути порожній масив [] і 200 OK)
+GET {{baseUrl}}/notes/
+Authorization: Bearer {{accessTokenUser1}}
+
+### 5. Створення нотатки першим користувачем (очікуємо 201 Created, OwnerId = id юзера 1)
+POST {{baseUrl}}/notes/
+Authorization: Bearer {{accessTokenUser1}}
+Content-Type: application/json
+
+{
+  "title": "Перша нотатка",
+  "content": "Текст лише для мене"
+}
+
+### 6. Перегляд своєї нотатки за id (очікуємо 200 OK)
+GET {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser1}}
+
+### 7. Оновлення своєї нотатки за id (очікуємо 200 OK)
+PUT {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser1}}
+Content-Type: application/json
+
+{
+  "title": "Оновлений заголовок",
+  "content": "Оновлений текст"
+}
+
+### 8. Вхід другого користувача (щоб перевірити IDOR / доступ до чужої нотатки)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "userName": "bob",
+  "password": "Password123!"
+}
+
+### 9. Спроба другого користувача прочитати чужу нотатку №1 (очікуємо 403 Forbidden)
+GET {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser2}}
+
+### 10. Спроба другого користувача змінити чужу нотатку №1 (очікуємо 403 Forbidden)
+PUT {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser2}}
+Content-Type: application/json
+
+{
+  "title": "Хак",
+  "content": "Не вийде"
+}
+
+### 11. Спроба другого користувача видалити чужу нотатку №1 (очікуємо 403 Forbidden)
+DELETE {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser2}}
+
+### 12. Видалення своєї нотатки першим користувачем (очікуємо 204 No Content)
+DELETE {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser1}}
+
+### 13. Перевірка видаленої нотатки (очікуємо 404 Not Found)
+GET {{baseUrl}}/notes/1
+Authorization: Bearer {{accessTokenUser1}}
