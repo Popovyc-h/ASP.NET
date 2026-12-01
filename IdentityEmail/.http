@@ -1,0 +1,68 @@
+﻿@baseUrl = http://localhost:5119
+
+###
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+{
+  "email": "testuser@exempl.com",
+  "password": "Pass1234!",
+  "fullName": "Popovych Ivan"
+}
+
+###
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+{
+  "email": "testuser@exempl.com",
+  "password": "Pass1234!"
+}
+
+###
+GET {{baseUrl}}/auth/confirm-email?userId=f8b9b9b2-13c4-4162-8273-763ac97b6041&token=Q2ZESjhFMkNZeTNKWThwQW9XdEZuTVNNQmZsWlI0NHR6SnVudEpIeENTa3NPL3h6NHI0WTkzWktsOFdSUFVVZU1QNHhoVHp3cWVsazhTdEdQN1l6U2VFSzM3ZFJ4VjFUNVlTR3hKY29aaTMzbDFpdUVJU2NJbG52MGFjK1Zod3gzT3RCM0Y5VkJaaE5EODM1cXNTcWtCbURZYUdZdGJITmZzZHN2OUVjRnc5ZGxUNlR1b2xwK1pmbkdndEVsTjN0cEhVVmdZS1FiWlpzWWI1OEZKV0o0Qlo5bkw4dEE3Y3Y4eXM5Y2t1bFdaWHdYaU1odnp1UDdyNE0wWlR6QVNVRGFSWW1vZz09
+
+###
+POST {{baseUrl}}/account/change-email
+Content-Type: application/json
+
+{
+  "newEmail": "newuser@exempl.com"
+}
+
+###
+GET {{baseUrl}}/account/confirm-email-change?userId=f8b9b9b2-13c4-4162-8273-763ac97b6041&newEmail=newuser@exempl.com&token=Q2ZESjhFMkNZeTNKWThwQW9XdEZuTVNNQmZuR3Y1SjlKVkFJaVdRUEJ3RGJYMFR0TU5ybFdjUU9DL201Q0lJY1RnQUtmaWR0dnVZVnd0blh5Q3g0K0ZmK2VwS3Zya29GWmppVm10SllFOTR3QkVCSHp0YVk4d01CUUZ6SnhHNzBFSDUwQ29Yc0N0enJSaGxjL1FnWCtUYmQvUXdtTmZxc0lEZTFDUklTOVE2VWYrM2ltbzhNMVg1MVZZUWRoV2dZNzFOSVFqVkJLU1VIdWN1VnZjQU9TM1ViUHNFQk5BdVNkRStySkw1dU1UYUhSUDhReUUvK3RQamFmekZlQSs0ejJscFMyQT09
+
+###
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "newuser@exempl.com"
+}
+
+###
+POST {{baseUrl}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "userId": "f8b9b9b2-13c4-4162-8273-763ac97b6041",
+  "token": "Q2ZESjhFMkNZeTNKWThwQW9XdEZuTVNNQmZsdGFIbVFBNS9lRFAreHpiSWtZWEJUTFFxTFBuWjFXaUZ3WlR4NEhRckRYRmJzMDhITjZhK1NpemNTWUVjYzJwYnlWN0s3aU5pTGVYZEJaQ29TZjc1bDY5MkhMeG0xQXBVNS91b3lBZlF4Kyt4ZXpxU2dpSE5uNm9CL2dkYVBzSlVmQ3BuT0VYakVvN0lwNUhVM3Iyak43V01TbGlqeVFFMlpzZmw2Y2dwTklURFRVRUJjSjZHSllhcVV1VE5sZUkxaGx0Rm1BVEtHcjk2LzJkQmVwMkUv",
+  "newPassword": "NewPassword123!"
+}
+
+###
+POST {{baseUrl}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "userId": "f8b9b9b2-13c4-4162-8273-763ac97b6041",
+  "token": "Q2ZESjhFMkNZeTNKWThwQW9XdEZuTVNNQmZsdGFIbVFBNS9lRFAreHpiSWtZWEJUTFFxTFBuWjFXaUZ3WlR4NEhRckRYRmJzMDhITjZhK1NpemNTWUVjYzJwYnlWN0s3aU5pTGVYZEJaQ29TZjc1bDY5MkhMeG0xQXBVNS91b3lBZlF4Kyt4ZXpxU2dpSE5uNm9CL2dkYVBzSlVmQ3BuT0VYakVvN0lwNUhVM3Iyak43V01TbGlqeVFFMlpzZmw2Y2dwTklURFRVRUJjSjZHSllhcVV1VE5sZUkxaGx0Rm1BVEtHcjk2LzJkQmVwMkUv",
+  "newPassword": "sadawKK12!"
+}
+
+###
+POST {{baseUrl}}/account/change-email
+Content-Type: application/json
+
+{
+  "newEmail": "check@exempl.com"
+}
