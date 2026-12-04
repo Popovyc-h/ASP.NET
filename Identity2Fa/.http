@@ -1,0 +1,174 @@
+﻿@baseUrl = https://localhost:7183
+@email = test@example.com
+@password = TestPass123!
+@newPassword = NewPass123!
+@phoneNumber = +380501234567
+
+### [Stateless] Login — крок 1 (пароль без cookie -> { accessToken } або { twoFactorToken })
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### [Stateless] Login — крок 2 (TOTP-код)
+POST {{baseUrl}}/api/auth/login/2fa
+Content-Type: application/json
+
+{
+  "twoFactorToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZDQ2Y2JlMi1jYmFlLTQ1ZGYtYjAyZC0yMjkxYTFmNDFlYjciLCJwdXJwb3NlIjoiMmZhX2NoYWxsZW5nZSIsImV4cCI6MTc5NjM5MTU1NSwiaXNzIjoiSWRlbnRpdHkyRmFBcGkiLCJhdWQiOiJJZGVudGl0eTJGYUNsaWVudCJ9.zfRP-1N6PKFaoKqCEJ8YzNw8QShu9CX2W9Roa_7TgyM",
+  "code": "116713",
+  "useRecoveryCode": false
+}
+
+### [Stateless] Login — крок 2 (резервний код)
+POST {{baseUrl}}/api/auth/login/2fa
+Content-Type: application/json
+
+{
+  "twoFactorToken": "PASTE_TWO_FACTOR_TOKEN_HERE",
+  "code": "RECOVERY_CODE_HERE",
+  "useRecoveryCode": true
+}
+
+### [Stateless] Профіль з accessToken (очікуємо 200 OK)
+GET {{baseUrl}}/api/account/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZDQ2Y2JlMi1jYmFlLTQ1ZGYtYjAyZC0yMjkxYTFmNDFlYjciLCJwdXJwb3NlIjoiMmZhX2NoYWxsZW5nZSIsImV4cCI6MTc5NjM5MTE1NSwiaXNzIjoiSWRlbnRpdHkyRmFBcGkiLCJhdWQiOiJJZGVudGl0eTJGYUNsaWVudCJ9.O0bZ89xggAknrP1IX1gbh8mo_zwyw0TaqVP_vdlxwEk
+
+### [Stateless] Запит на /api/account/me з twoFactorToken (очікуємо 403 Forbidden)
+GET {{baseUrl}}/api/account/me
+Authorization: Bearer PASTE_TWO_FACTOR_TOKEN_HERE
+
+### Реєстрація користувача
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "fullName": "Test User"
+}
+
+### [Cookie] Login — крок 1 (створює cookie-сесію або вимагає 2FA)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### [Cookie] Login — крок 2 (TOTP + RememberMachine)
+POST {{baseUrl}}/auth/login/2fa
+Content-Type: application/json
+
+{
+  "code": "123456",
+  "rememberMachine": false
+}
+
+### [Cookie] Login — крок 2 через резервний код
+POST {{baseUrl}}/auth/login/2fa/recovery-code
+Content-Type: application/json
+
+{
+  "recoveryCode": "RECOVERY_CODE_HERE"
+}
+
+### [Cookie] Email 2FA — надіслати код
+POST {{baseUrl}}/auth/login/2fa/email/send
+
+### [Cookie] Email 2FA — увійти з кодом з пошти
+POST {{baseUrl}}/auth/login/2fa/email
+Content-Type: application/json
+
+{
+  "code": "123456",
+  "rememberMachine": false
+}
+
+### [Cookie] SMS 2FA — надіслати або перевірити SMS-код
+POST {{baseUrl}}/auth/login/2fa/sms
+Content-Type: application/json
+
+{
+  "sendCode": true,
+  "code": "",
+  "rememberMachine": false
+}
+
+###  Отримати ключ та QR URI для TOTP-автентифікатора
+GET {{baseUrl}}/account/2fa/setup
+
+### Увімкнути TOTP після перевірки коду з додатку автентифікатора
+POST {{baseUrl}}/account/2fa/enable
+Content-Type: application/json
+
+{
+  "code": "198038"
+}
+
+### Вимкнути 2FA та скинути ключ автентифікатора
+POST {{baseUrl}}/account/2fa/disable
+Content-Type: application/json
+
+{
+  "password": "{{password}}"
+}
+
+### Перевірити кількість доступних резервних кодів
+GET {{baseUrl}}/account/2fa/recovery-codes/count
+
+### Згенерувати 10 нових резервних кодів
+POST {{baseUrl}}/account/2fa/recovery-codes/generate
+
+### Забути довірений пристрій (Remember Machine)
+POST {{baseUrl}}/account/2fa/forget-machine
+
+### SMS 2FA — надіслати код підтвердження номера телефону
+POST {{baseUrl}}/account/2fa/sms/setup
+Content-Type: application/json
+
+{
+  "phoneNumber": "{{phoneNumber}}"
+}
+
+### SMS 2FA — підтвердити номер і увімкнути SMS 2FA
+POST {{baseUrl}}/account/2fa/sms/enable
+Content-Type: application/json
+
+{
+  "phoneNumber": "{{phoneNumber}}",
+  "code": "123456"
+}
+
+### Passkey — отримати creation options
+POST {{baseUrl}}/account/passkey/creation-options
+
+### Passkey — зареєструвати passkey
+POST {{baseUrl}}/account/passkey/register
+Content-Type: application/json
+
+{
+  "credentialJson": "{}",
+  "friendlyName": "Laptop Passkey"
+}
+
+### Passkey — список зареєстрованих passkey
+GET {{baseUrl}}/account/passkey/list
+
+### Passkey — отримати request options для входу
+POST {{baseUrl}}/auth/passkey/request-options
+
+### Passkey — вхід через passkey
+POST {{baseUrl}}/auth/passkey/login
+Content-Type: application/json
+
+{
+  "credentialJson": "{}"
+}
+
+### [Cookie] Профіль (/account/me)
+GET {{baseUrl}}/account/me
