@@ -57,3 +57,10 @@ build/
 Thumbs.db
 ehthumbs.db
 desktop.ini
+
+## === Databases ===
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
