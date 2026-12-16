@@ -1,0 +1,26 @@
+﻿@baseUrl = http://localhost:5050
+
+###
+POST {{baseUrl}}/api/announce
+Content-Type: application/json
+
+{
+  "text": "   "
+}
+
+###
+POST {{baseUrl}}/api/announce
+Content-Type: application/json
+
+{
+  "text": "Привіт усім"
+}
+
+###
+POST {{baseUrl}}/api/announce
+Content-Type: application/json
+
+{
+  "text": "Тільки для tech",
+  "room": "tech"
+}

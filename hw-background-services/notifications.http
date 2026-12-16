@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:5110
+
+### Масова розсилка через фонову чергу: відповідь 202 приходить одразу
+POST {{baseUrl}}/notifications/bulk-async
+Content-Type: application/json
+
+{
+  "userIds": [1, 2, 3, 4, 5],
+  "type": "system",
+  "message": "Завтра о 12:00 технічні роботи"
+}
+
+###
+POST {{baseUrl}}/notifications/bulk-async
+Content-Type: application/json
+
+{
+  "userIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "type": "system",
+  "message": "Завтра о 12:00 технічні роботи"
+}
+
+###
+POST {{baseUrl}}/notifications/bulk-async
+Content-Type: application/json
+
+{
+  "userIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  "type": "system",
+  "message": "Завтра о 12:00 технічні роботи"
+}
+
+###
+POST {{baseUrl}}/notifications/bulk-async
+Content-Type: application/json
+
+{
+  "userIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+  "type": "system",
+  "message": "Завтра о 12:00 технічні роботи"
+}
+
+### Нотифікації першого користувача
+GET {{baseUrl}}/notifications?userId=1
