@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Push Demo</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #1e293b;
+        }
+
+        button {
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            button:disabled {
+                background: #cbd5e1;
+                cursor: default;
+            }
+
+        input {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0 8px;
+            align-items: center;
+        }
+
+        #status {
+            font-weight: 600;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Web Push</h1>
+    <p>Увімкніть, щоб отримувати сповіщення, навіть коли сторінка закрита.</p>
+    <button id="enable" disabled>Увімкнути сповіщення</button>
+    <button id="disable" disabled>Вимкнути</button>
+    <p id="status">Перевірка...</p>
+
+    <h2>Нове нагадування</h2>
+    <form id="reminder-form">
+        <label for="reminder-text">Текст</label>
+        <input id="reminder-text" type="text" maxlength="200" required>
+
+        <label for="reminder-seconds">Через N секунд</label>
+        <input id="reminder-seconds" type="number" min="5" max="86400" value="10" required>
+
+        <button type="submit">Створити</button>
+    </form>
+
+    <h3>Нагадування</h3>
+    <ul id="reminders"></ul>
+
+    <h3>Показані сповіщення</h3>
+    <ul id="shown"></ul>
+
+    <script src="/index.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>
