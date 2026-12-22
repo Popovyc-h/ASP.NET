@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:5160
+@id = b9791a4a-806e-405f-a398-b812c001536e
+
+### Запросити код
+POST {{baseUrl}}/verification
+Content-Type: application/json
+
+{ "phone": "050 123 45 67" }
+
+### Перевірити код (підставте id із попередньої відповіді)
+POST {{baseUrl}}/verification/{{id}}/check
+Content-Type: application/json
+
+{ "code": "829968" }
+
+### Статус доставки
+GET {{baseUrl}}/verification/{{id}}
+
+### Відкликати код
+DELETE {{baseUrl}}/verification/{{id}}
+
+###
+GET {{baseUrl}}/messages
