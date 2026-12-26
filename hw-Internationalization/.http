@@ -1,0 +1,47 @@
+﻿@baseUrl = http://localhost:5127
+
+###
+GET {{baseUrl}}/test-loc
+
+###
+GET {{baseUrl}}/test-loc
+Accept-Language: uk
+
+###
+GET {{baseUrl}}/posts
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "",
+  "content": "Empty title check"
+}
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+Accept-Language: uk
+
+{
+  "title": "",
+  "content": "Перевірка заголовка"
+}
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+Accept-Language: uk
+
+{
+  "title": "Мій перший пост",
+  "content": "Текст поста"
+}
+
+###
+GET {{baseUrl}}/posts/1
+
+###
+GET {{baseUrl}}/posts/5
+Accept-Language: uk
