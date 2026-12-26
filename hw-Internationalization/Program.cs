@@ -9,6 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddLocalization(options =>
     options.ResourcesPath = "Resources");
 
+builder.Services.AddMemoryCache();
+builder.Services.AddResponseCaching();
+
 var app = builder.Build();
 
 var supportedCultures = new[]
@@ -25,6 +28,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = supportedCultures,
     SupportedUICultures = supportedCultures
 });
+
+app.UseResponseCaching();
 
 app.MapGet("/test-loc", (IStringLocalizer<Messages> loc) => loc["PostNotFound"].Value);
 

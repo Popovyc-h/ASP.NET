@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Localization;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 
 namespace Internationalization.Features.Posts;
 
@@ -11,7 +13,18 @@ public static class PostsEndpoints
     {
         var posts = app.MapGroup("/posts");
 
-        posts.MapGet("/", () => Results.Ok(_posts));
+        posts.MapGet("/", (IMemoryCache cache) =>
+        {
+            const string cacheKey = "posts:all";
+
+            if (!cache.TryGetValue(cacheKey, out List<Post>? postsList))
+            {
+                postsList = _posts.ToList();
+                cache.Set(cacheKey, postsList, TimeSpan.FromSeconds(30));
+            }
+
+            return Results.Ok(postsList);
+        }).WithMetadata(new ResponseCacheAttribute { Duration = 30, VaryByHeader = "Accept-Language" });
 
         posts.MapGet("/{id:int}", (int id, IStringLocalizer<Messages> loc) =>
         {
@@ -22,7 +35,7 @@ public static class PostsEndpoints
             return Results.Ok(post);
         });
 
-        posts.MapPost("/", (CreatePostRequest request, IStringLocalizer<Messages> loc) =>
+        posts.MapPost("/", (CreatePostRequest request, IStringLocalizer<Messages> loc, IMemoryCache cache) =>
         {
             if (string.IsNullOrWhiteSpace(request.Title)) return Results.BadRequest(new { message = loc["TitleRequired"].Value });
 
@@ -35,6 +48,8 @@ public static class PostsEndpoints
             };
 
             _posts.Add(post);
+            
+            cache.Remove("posts:all");
 
             return Results.Created($"/posts/{post.Id}", new { message = loc["PostCreated"].Value, post });
         });
