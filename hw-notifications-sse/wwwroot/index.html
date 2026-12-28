@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сповіщення (SSE)</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            background: #1f2937;
+            color: #fff;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            gap: 0.6rem;
+        }
+
+        li {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+        }
+
+        .meta {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        .msg {
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Сповіщення</h1>
+        <span class="badge" id="unread-count">0</span>
+        <span class="status" id="stream-status">Підключення...</span>
+    </div>
+
+    <ul id="notifications-list"></ul>
+
+    <script>const userId = 1;
+    const unreadEl = document.getElementById('unread-count');
+    const statusEl = document.getElementById('stream-status');
+    const listEl = document.getElementById('notifications-list');
+
+    async function loadUnreadCount() {
+      const response = await fetch(`/notifications/unread-count?userId=${userId}`);
+      if (!response.ok) return;
+      const data = await response.json();
+      unreadEl.textContent = String(data.count ?? 0);
+    }
+
+    function renderNotification(item) {
+      const li = document.createElement('li');
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const dateText = item.createdAt ? new Date(item.createdAt).toLocaleTimeString() : '';
+      meta.textContent = `#${item.id} · ${item.type}${dateText ? ` · ${dateText}` : ''}`;
+
+      const msg = document.createElement('div');
+      msg.className = 'msg';
+      msg.textContent = item.message;
+
+      li.append(meta, msg);
+      listEl.prepend(li);
+    }
+
+    loadUnreadCount().catch(() => {});
+
+    const source = new EventSource(`/notifications/stream?userId=${userId}`);
+
+    source.addEventListener('open', () => {
+      statusEl.textContent = 'Онлайн (SSE)';
+    });
+
+    source.addEventListener('notification', (event) => {
+      const item = JSON.parse(event.data);
+      renderNotification(item);
+      unreadEl.textContent = String((Number(unreadEl.textContent) || 0) + 1);
+    });
+
+    source.addEventListener('error', () => {
+      statusEl.textContent = 'Перепідключення...';
+    });</script>
+</body>
+</html>
